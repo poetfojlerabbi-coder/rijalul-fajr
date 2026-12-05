@@ -58,9 +58,17 @@ footer {
 </main>
 <footer>© 2026 রিজালুল ফজর</footer>
 
+<script 
+src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const SUPABASE_URL = "https://lnjgsitldztlqpvkpqzb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_QTCJ1oTPVh7ljVjqBmWkAg_9QlX6Ej-";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 </script>
 
 </body>
