@@ -1,11 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>রিজালুল ফজর</title>
+
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
@@ -13,29 +18,80 @@ body {
   color: #123d2c;
   text-align: center;
 }
+
 header {
   background: #0b3d2e;
   color: white;
   padding: 35px 15px;
 }
-header h1 { font-size: 32px; margin: 0 0 10px; }
-main { padding: 35px 18px; }
+
+header h1 {
+  font-size: 32px;
+  margin: 0 0 10px;
+}
+
+header p {
+  margin-bottom: 0;
+}
+
+main {
+  padding: 35px 15px;
+}
+
 .welcome {
   max-width: 550px;
   margin: auto;
   background: white;
   padding: 25px;
   border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.06);
 }
+
+h2 {
+  color: #0b3d2e;
+}
+
+form {
+  margin-top: 25px;
+  text-align: left;
+}
+
+label {
+  display: block;
+  margin: 15px 0 7px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #cbd8cf;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
 button {
+  width: 100%;
   background: #0b3d2e;
   color: white;
   border: 0;
-  padding: 13px 25px;
+  padding: 14px;
   border-radius: 8px;
   font-size: 16px;
-  margin-top: 15px;
+  margin-top: 20px;
+  cursor: pointer;
 }
+
+button:disabled {
+  opacity: 0.6;
+}
+
+#message {
+  text-align: center;
+  margin-top: 15px;
+  font-weight: bold;
+}
+
 footer {
   margin-top: 40px;
   padding: 20px;
@@ -43,31 +99,136 @@ footer {
 }
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>রিজালুল ফজর</h1>
 <p>ফজরের আলোয় জাগুক প্রতিটি প্রাণ</p>
 </header>
+
 <main>
+
 <div class="welcome">
+
 <h2>স্বাগতম</h2>
+
 <p>ফজরের নামাজের অভ্যাস গড়ে তুলুন।</p>
 <p>নিজেকে গড়ে তুলুন নিয়মিত ইবাদতের মাধ্যমে।</p>
-<button>শীঘ্রই শুরু হচ্ছে</button>
+
+<h2>সদস্য নিবন্ধন</h2>
+
+<form id="registrationForm">
+
+<label for="full_name">আপনার নাম</label>
+<input
+type="text"
+id="full_name"
+placeholder="সম্পূর্ণ নাম লিখুন"
+required
+>
+
+<label for="address">আপনার ঠিকানা</label>
+<input
+type="text"
+id="address"
+placeholder="আপনার ঠিকানা লিখুন"
+required
+>
+
+<label for="mobile">মোবাইল নম্বর</label>
+<input
+type="tel"
+id="mobile"
+placeholder="মোবাইল নম্বর লিখুন"
+required
+>
+
+<button type="submit" id="submitBtn">
+নিবন্ধন করুন
+</button>
+
+<p id="message" role="status" aria-live="polite"></p>
+
+</form>
+
 </div>
+
 </main>
-<footer>© 2026 রিজালুল ফজর</footer>
+
+<footer>
+© 2026 রিজালুল ফজর
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 const SUPABASE_URL = "https://lnjgsitldztlqpvkpqzb.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_QTCJ1oTPVh7ljVjqBmWkAg_9QlX6Ej-";
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
+
+const form = document.getElementById("registrationForm");
+const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
+
+form.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const full_name = document.getElementById("full_name").value.trim();
+    const address = document.getElementById("address").value.trim();
+    const mobile = document.getElementById("mobile").value.trim();
+
+    if (!full_name || !address || !mobile) {
+        message.textContent = "সব তথ্য পূরণ করুন।";
+        return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "নিবন্ধন হচ্ছে...";
+    message.textContent = "";
+
+    try {
+
+        const { error } = await supabaseClient
+            .from("registrations")
+            .insert([
+                {
+                    full_name: full_name,
+                    address: address,
+                    mobile: mobile
+                }
+            ]);
+
+        if (error) {
+            throw error;
+        }
+
+        message.textContent = "আলহামদুলিল্লাহ! আপনার নিবন্ধন সফল হয়েছে।";
+        message.style.color = "green";
+
+        form.reset();
+
+    } catch (error) {
+
+        console.error(error);
+
+        message.textContent = "দুঃখিত! নিবন্ধন হয়নি। আবার চেষ্টা করুন।";
+        message.style.color = "red";
+
+    } finally {
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = "নিবন্ধন করুন";
+
+    }
+
+});
 </script>
 
 </body>
